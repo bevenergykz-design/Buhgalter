@@ -138,6 +138,7 @@
           if (tx) tx.textContent = tx.getAttribute('data-t');
         }
         if (wrap) wrap.hidden = true; if (ok) { ok.hidden = false; if (ok.scrollIntoView) ok.scrollIntoView({ block: 'nearest' }); }
+        if (window.ym && window.YM_ID) window.ym(window.YM_ID, 'reachGoal', 'lead_' + form.elements.type.value);
         form.reset(); if (window.dataLayer) window.dataLayer.push({ event: 'lead_submit', lead_type: form.elements.type.value });
         if (form.matches('[data-calc]')) recalc();
       })

@@ -124,7 +124,14 @@ function applyList(list) {
   }
 }
 
-const MIGRATIONS = [['migr_20261126', m20261126], ['migr_20261127_proof', m20261127], ['migr_20261127_pay', () => applyList(PAY_20261127)]];
+// Счётчик Яндекс Метрики (01.12): политика конфиденциальности упоминает Метрику
+const METRIKA_20261201 = [
+  ['pages', 'body_ru', 'id = 1', 'сервисы веб-аналитики Google для оценки посещаемости.', 'сервисы веб-аналитики Яндекс Метрика и Google для оценки посещаемости: обезличенные данные о посещениях (страницы, время на сайте, источник перехода, город, тип устройства). Записи действий посетителей (Вебвизор) не ведутся, данные из форм в сервисы аналитики не передаются.'],
+  ['pages', 'body_kk', 'id = 1', 'Google веб-аналитика қызметтерін пайдаланады.', 'Яндекс Метрика және Google веб-аналитика қызметтерін пайдаланады: кірулер туралы иесіздендірілген деректер (беттер, сайтта болу уақыты, өту көзі, қала, құрылғы түрі). Кірушілердің әрекеттері жазылмайды (Вебвизор қосылмаған), нысандардағы деректер аналитика қызметтеріне берілмейді.'],
+  ['pages', 'body_en', 'id = 1', 'Google web analytics services to measure traffic.', 'Yandex Metrica and Google web analytics services to measure traffic using anonymised visit data (pages, time on site, traffic source, city, device type). Visitor sessions are not recorded (Webvisor is off) and form data is not passed to analytics services.'],
+];
+
+const MIGRATIONS = [['migr_20261126', m20261126], ['migr_20261127_proof', m20261127], ['migr_20261127_pay', () => applyList(PAY_20261127)], ['migr_20261201_metrika', () => applyList(METRIKA_20261201)]];
 
 function migrate() {
   for (const [flag, fn] of MIGRATIONS) {
