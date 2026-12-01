@@ -450,3 +450,4 @@ a:hover { color: var(--red-2); }
 @media (max-width: 900px) and (min-width: 721px) { .topbar__left { display: none; } .topbar__in { justify-content: flex-end; } .topbar__right { gap: 16px; } }
 
 #lead-modal .field--email { grid-column: 1 / -1; }
+.review__letter { display: flex; width: fit-content; }
