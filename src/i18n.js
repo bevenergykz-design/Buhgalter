@@ -257,6 +257,20 @@ S.en = {
   team_caption_default: 'The Dialog Uchet team',
 };
 
+// География работы (видимый блок на «Услугах» и «Контактах» и разметка для поисковиков и ИИ-ассистентов)
+const GEO = {
+  ru: { title: 'Работаем по всему Казахстану', text: 'Офисы — в Алматы и Павлодаре, а ИП и ТОО из любого города и любой области Казахстана мы обслуживаем удалённо: документы — через WhatsApp, почту и облачную 1С, отчётность — через кабинет налогоплательщика с ЭЦП. Бухгалтерское обслуживание и аутсорсинг бухгалтерии в городах:',
+    cities: ['Астана', 'Алматы', 'Шымкент', 'Караганда', 'Актобе', 'Тараз', 'Павлодар', 'Усть-Каменогорск', 'Семей', 'Атырау', 'Костанай', 'Кызылорда', 'Уральск', 'Петропавловск', 'Актау', 'Туркестан', 'Кокшетау', 'Талдыкорган', 'Темиртау', 'Экибастуз', 'Жезказган', 'Конаев', 'Рудный', 'Балхаш', 'Жанаозен', 'Сатпаев', 'Кульсары', 'Степногорск', 'Риддер', 'Аксу'], more: 'и другие города и сёла Казахстана' },
+  kk: { title: 'Бүкіл Қазақстан бойынша жұмыс істейміз', text: 'Кеңселеріміз Алматы мен Павлодарда, ал Қазақстанның кез келген қаласы мен облысындағы ЖК мен ЖШС-ға қашықтан қызмет көрсетеміз: құжаттар — WhatsApp, пошта және бұлттағы 1С арқылы, есептілік — ЭЦҚ арқылы салық төлеуші кабинетінде. Бухгалтерлік қызмет пен бухгалтерлік аутсорсинг мына қалаларда:',
+    cities: ['Астана', 'Алматы', 'Шымкент', 'Қарағанды', 'Ақтөбе', 'Тараз', 'Павлодар', 'Өскемен', 'Семей', 'Атырау', 'Қостанай', 'Қызылорда', 'Орал', 'Петропавл', 'Ақтау', 'Түркістан', 'Көкшетау', 'Талдықорған', 'Теміртау', 'Екібастұз', 'Жезқазған', 'Қонаев', 'Рудный', 'Балқаш', 'Жаңаөзен', 'Сәтбаев', 'Құлсары', 'Степногор', 'Риддер', 'Ақсу'], more: 'және Қазақстанның басқа да қалалары мен ауылдары' },
+  en: { title: 'We work across Kazakhstan', text: 'Our offices are in Almaty and Pavlodar, and we serve sole proprietors and LLPs in any city and region of Kazakhstan remotely: documents via WhatsApp, email and cloud 1C, reporting via the taxpayer portal with a digital signature. Accounting services and outsourced bookkeeping in:',
+    cities: ['Astana', 'Almaty', 'Shymkent', 'Karaganda', 'Aktobe', 'Taraz', 'Pavlodar', 'Oskemen (Ust-Kamenogorsk)', 'Semey', 'Atyrau', 'Kostanay', 'Kyzylorda', 'Oral (Uralsk)', 'Petropavl', 'Aktau', 'Turkistan', 'Kokshetau', 'Taldykorgan', 'Temirtau', 'Ekibastuz', 'Zhezkazgan', 'Konaev', 'Rudny', 'Balkhash', 'Zhanaozen', 'Satbayev', 'Kulsary', 'Stepnogorsk', 'Ridder', 'Aksu'], more: 'and other towns and villages of Kazakhstan' },
+};
+for (const l of ['ru', 'kk', 'en']) S[l].geo = GEO[l];
+Object.assign(S.ru, { f_email_opt: 'E-mail (необязательно)', f_email_hint: 'если удобнее переписка, например из-за границы' });
+Object.assign(S.kk, { f_email_opt: 'E-mail (міндетті емес)', f_email_hint: 'хат алмасу ыңғайлы болса, мысалы шетелден' });
+Object.assign(S.en, { f_email_opt: 'Email (optional)', f_email_hint: 'if you prefer email, e.g. when abroad' });
+
 // недостающие строки (например, кабинет на английском) берутся из русской версии
 const MERGED = {};
 function strings(lang) {

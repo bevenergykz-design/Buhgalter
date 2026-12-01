@@ -109,6 +109,11 @@ router.post('/api/lead', (req, res) => {
   if (b.website) return wantsJson ? res.json({ ok: true }) : res.redirect(res.locals.L('/'));
   const ts = int(b.ts, 0);
   if (ts && Date.now() - ts < 2500) return wantsJson ? res.json({ ok: true }) : res.redirect(res.locals.L('/'));
+  // Боты шлют заявки напрямую, минуя страницу: у них нет метки, которую ставит скрипт сайта, а в тексте часто ссылки.
+  // Такие заявки сохраняем со статусом «Спам» и без уведомлений (если это вдруг человек — заявка видна в панели).
+  const jsOk = ts > 0 && String(b.js || '') === String(ts).split('').reverse().join('') + 'du';
+  const linky = /(https?:\/\/|www\.|\.(ru|com|net|org|info|xyz|top|site|online|biz)\/)/i.test(`${b.name || ''} ${b.message || ''} ${b.company || ''}`);
+  const isSpam = !jsOk || linky;
   if (!rateLimit(`lead:${req.ip}`, 6, 15 * 60 * 1000)) return fail(429, s.f_err_rate);
 
   const type = TYPES.includes(b.type) ? b.type : 'request';
@@ -141,10 +146,10 @@ router.post('/api/lead', (req, res) => {
 
   const page = str(b.page, 300);
   const t = now();
-  const r = run(`INSERT INTO leads(created_at, type, name, phone, email, company, message, details, page, lang, ip, updated_at)
-    VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`, t, type, name, phone, email, str(b.company, 200), str(b.message, 3000), details, page, req.lang, req.ip || '', t);
+  const r = run(`INSERT INTO leads(created_at, type, name, phone, email, company, message, details, page, lang, ip, updated_at, status)
+    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`, t, type, name, phone, email, str(b.company, 200), str(b.message, 3000), details, page, req.lang, req.ip || '', t, isSpam ? 'spam' : 'new');
   const lead = get('SELECT * FROM leads WHERE id = ?', r.lastInsertRowid);
-  leadNotify(lead, req.baseUrl0);
+  if (!isSpam) leadNotify(lead, req.baseUrl0);
 
   if (wantsJson) return res.json({ ok: true, title: s.f_ok_title, text: s.f_ok_text, id: lead.id });
   res.redirect(res.locals.L('/spasibo'));
@@ -156,6 +161,41 @@ router.get('/spasibo', (req, res) => res.render('site/thanks', { meta: { title: 
 router.get('/robots.txt', (req, res) => {
   if (req.lang !== 'ru') return res.status(404).end();
   res.type('text/plain').send(`User-agent: *\n${LANGS.map((l) => (l === 'ru' ? '' : `/${l}`)).map((p) => `Disallow: ${p}/cabinet\nDisallow: ${p}/spasibo\n`).join('')}Disallow: /api/\n\nSitemap: ${req.baseUrl0}/sitemap.xml\n`);
+});
+
+// Краткое описание компании для ИИ-ассистентов (ChatGPT, Perplexity и др.): llmstxt.org
+router.get('/llms.txt', (req, res) => {
+  if (req.lang !== 'ru') return res.status(404).end();
+  const st = settings(); const s = strings('ru'); const base = req.baseUrl0;
+  const sv = (k) => st[`${k}_ru`] || '';
+  const cats = all('SELECT * FROM service_categories ORDER BY sort, id');
+  const lines = [
+    `# ${sv('company_name') || 'Диалог Учёт'}`,
+    '',
+    `> Бухгалтерская компания в Казахстане: бухгалтерский, налоговый и кадровый учёт, сдача отчётности и сопровождение камерального контроля для ИП и ТОО на любом режиме налогообложения. Партнёр «1С:БухОбслуживание» с 2018 года. Офисы в Алматы и Павлодаре, клиентов по всему Казахстану обслуживаем удалённо.`,
+    '',
+    `## ${s.geo.title}`,
+    '',
+    `${s.geo.text} ${s.geo.cities.join(', ')} ${s.geo.more}.`,
+    '',
+    '## Услуги',
+    '',
+  ];
+  for (const c of cats) {
+    const items = all('SELECT title_ru FROM services WHERE category_id = ? AND active = 1 ORDER BY sort, id', c.id).map((x) => x.title_ru);
+    lines.push(`- **${c.title_ru}**: ${items.join('; ')}`);
+  }
+  lines.push('', '## Контакты', '');
+  if ((st.phones || []).length) lines.push(`- Телефоны: ${st.phones.join(', ')}`);
+  if (st.whatsapp) lines.push(`- WhatsApp: ${st.whatsapp}`);
+  if (st.email) lines.push(`- E-mail: ${st.email}`);
+  for (const o of st.offices || []) lines.push(`- Офис: ${o.city_ru}, ${o.address_ru}`);
+  if (st.bin) lines.push(`- БИН: ${st.bin}`);
+  lines.push(`- График: ${sv('hours')}`, '', '## Страницы', '',
+    `- [Услуги](${base}/uslugi)`, `- [О компании](${base}/o-kompanii)`,
+    `- [Контакты](${base}/kontakty)`, `- [Оплата услуг](${base}/oplata)`, `- [Консультации и новости](${base}/novosti)`,
+    `- [Версия на казахском](${base}/kk)`, `- [English version](${base}/en)`, '');
+  res.type('text/plain; charset=utf-8').send(lines.join('\n'));
 });
 
 router.get('/sitemap.xml', (req, res) => {

@@ -420,3 +420,33 @@ a:hover { color: var(--red-2); }
 @media (min-width: 1025px) { .hw__art .hw__figures { max-width: 600px; width: calc(100% + 140px); margin-right: -140px; } }
 .news-video-lead { margin: 0 0 44px; max-width: 760px; }
 @media (max-width: 720px) { .news-video-lead { margin-bottom: 28px; } }
+
+/* география работы */
+.geo { background: var(--cream); padding-top: 56px; padding-bottom: 56px; border-top: 1px solid var(--rule); }
+.geo__text { max-width: 900px; }
+.geo__list { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 10px; }
+.geo__list li { padding: 6px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--rule); font-size: 14.5px; color: var(--deep); }
+.geo__list .geo__more { background: transparent; border-style: dashed; color: var(--text-2); }
+.modal--callback .field--email { display: none; }
+/* отзывы: три в один ряд на компьютере */
+@media (min-width: 900px) { .reviews { grid-template-columns: repeat(3, minmax(0, 1fr)); justify-content: stretch; } }
+/* логотип одинаковый на всех экранах: знак 1С и название компании текстом (по просьбе заказчика) */
+.header .brand__logo--mob { display: none !important; }
+.header .brand__logo--desk, .header .brand__name { display: flex; }
+.header .brand__logo--desk { display: block; }
+@media (max-width: 1240px) and (min-width: 721px) {
+  .header .brand__logo--desk { height: 52px; }
+  .brand__name { font-size: 14px; padding-left: 9px; }
+  .brand__name span:last-child { font-size: 15.5px; }
+}
+@media (max-width: 720px) {
+  .header .brand { gap: 8px; }
+  .header .brand__logo--desk { height: 40px; }
+  .brand__name { font-size: 12px; padding-left: 8px; border-left-width: 1.5px; }
+  .brand__name span:last-child { font-size: 13.5px; }
+}
+@media (max-width: 359px) { .brand__name { display: none !important; } }
+/* планшет: верхняя строка не вылезает за экран (казахские подписи длиннее) */
+@media (max-width: 900px) and (min-width: 721px) { .topbar__left { display: none; } .topbar__in { justify-content: flex-end; } .topbar__right { gap: 16px; } }
+
+#lead-modal .field--email { grid-column: 1 / -1; }

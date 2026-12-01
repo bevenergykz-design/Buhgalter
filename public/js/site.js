@@ -113,6 +113,7 @@
     resetErrors(form);
     if (!validate(form)) { if (err) { err.textContent = S.err; err.hidden = false; } return; }
     if (form.elements.ts) form.elements.ts.value = String(loadedAt);
+    if (form.elements.js) form.elements.js.value = String(loadedAt).split('').reverse().join('') + 'du';
     var btn = $('button[type=submit]', scope), label = btn.textContent;
     btn.disabled = true; btn.textContent = S.sending;
     var body = new URLSearchParams(new FormData(form));

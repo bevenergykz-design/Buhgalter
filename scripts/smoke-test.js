@@ -72,16 +72,26 @@ const csrfOf = (html) => (html.match(/name="_csrf" value="([a-f0-9]+)"/) || [])[
 
     console.log('Заявки');
     const ts = String(Date.now() - 10000);
-    let r = await pub.post('/api/lead', { form: { type: 'consult', name: 'Тест Тестов', phone: '+7 701 111 2233', consent: '1', ts, page: '/' }, headers: { accept: 'application/json' } });
+    const js = ts.split('').reverse().join('') + 'du'; // метка, которую ставит скрипт страницы
+    let r = await pub.post('/api/lead', { form: { type: 'consult', name: 'Тест Тестов', phone: '+7 701 111 2233', consent: '1', ts, js, page: '/' }, headers: { accept: 'application/json' } });
     ok(r.status === 200 && JSON.parse(r.text).ok, 'заявка «консультация» принята');
-    r = await pub.post('/api/lead', { form: { type: 'calc', name: 'Калькулятор', phone: '+7 701 111 2234', consent: '1', ts, entity: 'too', regime: 'our', employees: '5', docs: '2', vat: '1' }, headers: { accept: 'application/json' } });
+    r = await pub.post('/api/lead', { form: { type: 'calc', name: 'Калькулятор', phone: '+7 701 111 2234', consent: '1', ts, js, entity: 'too', regime: 'our', employees: '5', docs: '2', vat: '1' }, headers: { accept: 'application/json' } });
     ok(r.status === 200, 'заявка из калькулятора принята');
-    r = await pub.post('/kk/api/lead', { form: { type: 'callback', name: 'Айгүл', phone: '+7 702 000 0000', consent: '1', ts }, headers: { accept: 'application/json' } });
+    r = await pub.post('/kk/api/lead', { form: { type: 'callback', name: 'Айгүл', phone: '+7 702 000 0000', consent: '1', ts, js }, headers: { accept: 'application/json' } });
     ok(r.status === 200, 'заявка с казахской версии');
-    r = await pub.post('/api/lead', { form: { type: 'consult', name: '', phone: '1', ts }, headers: { accept: 'application/json' } });
+    r = await pub.post('/api/lead', { form: { type: 'consult', name: '', phone: '1', ts, js }, headers: { accept: 'application/json' } });
     ok(r.status === 400, 'пустая заявка отклоняется');
-    r = await pub.post('/api/lead', { form: { type: 'consult', name: 'Бот', phone: '+7 701 111 2233', consent: '1', website: 'spam', ts } , headers: { accept: 'application/json' } });
+    r = await pub.post('/api/lead', { form: { type: 'consult', name: 'Бот', phone: '+7 701 111 2233', consent: '1', website: 'spam', ts, js } , headers: { accept: 'application/json' } });
     ok(r.status === 200, 'ловушка для ботов отвечает «ок», но не сохраняет');
+    // боты, отправляющие заявку напрямую без скрипта страницы, и заявки со ссылками попадают в «Спам» без уведомлений
+    await pub.post('/api/lead', { form: { type: 'request', name: 'Robertnut', phone: '82115595727', consent: '1', ts, message: 'price?' }, headers: { accept: 'application/json', 'x-forwarded-for': '10.0.0.9' } });
+    await pub.post('/api/lead', { form: { type: 'request', name: 'JamesInete', phone: '85688567446', consent: '1', ts, js, message: 'https://spam.example.ru/kurs' }, headers: { accept: 'application/json', 'x-forwarded-for': '10.0.0.9' } });
+    {
+      const bots = require('../src/db').all("SELECT name, status FROM leads WHERE name IN ('Robertnut', 'JamesInete')");
+      ok(bots.length === 2 && bots.every((x) => x.status === 'spam'), 'заявки ботов (без метки скрипта или со ссылкой) сохраняются как спам');
+    }
+    ok(home.text.includes('field--email') && home.text.includes('необязательно'), 'в заявке на обслуживание есть необязательное поле e-mail');
+    ok((await pub.get('/uslugi')).text.includes('Работаем по всему Казахстану') && (await pub.get('/kontakty')).text.includes('Усть-Каменогорск'), 'блок «Работаем по всему Казахстану» с городами');
     r = await pub.post('/api/lead', { form: { type: 'request', name: 'Без JS', phone: '+7 701 111 2235', consent: '1' } });
     ok(r.status === 302 && r.location === '/spasibo', 'отправка формы без JavaScript → страница «спасибо»');
 
@@ -89,16 +99,16 @@ const csrfOf = (html) => (html.match(/name="_csrf" value="([a-f0-9]+)"/) || [])[
     const PH = { accept: 'application/json', 'x-forwarded-for': '10.0.0.7' };
     ok((await pub.get('/oplata')).status === 200 && (await pub.get('/kk/oplata')).status === 200 && (await pub.get('/en/oplata')).status === 200, 'страница «Оплата услуг» на трёх языках');
     ok((await pub.get('/pravila-oplaty')).text.includes('Возврат денежных средств') && (await pub.get('/en/pravila-oplaty')).text.includes('Refunds'), 'правила оплаты и возврата (RU и EN)');
-    r = await pub.post('/api/lead', { form: { type: 'pay', name: 'Плательщик', phone: '+7 701 222 3344', amount: '', consent: '1', ts }, headers: PH });
+    r = await pub.post('/api/lead', { form: { type: 'pay', name: 'Плательщик', phone: '+7 701 222 3344', amount: '', consent: '1', ts, js }, headers: PH });
     ok(r.status === 200 && JSON.parse(r.text).ok && !(await pub.get('/oplata')).text.includes('name="amount"'), 'оплата Kaspi принимается без суммы, поля суммы в форме нет');
-    r = await pub.post('/api/lead', { form: { type: 'pay', name: 'Плательщик', phone: '+7 701 222 3344', amount: '45 000', contract: 'Договор 12/26', consent: '1', ts }, headers: PH });
+    r = await pub.post('/api/lead', { form: { type: 'pay', name: 'Плательщик', phone: '+7 701 222 3344', amount: '45 000', contract: 'Договор 12/26', consent: '1', ts, js }, headers: PH });
     ok(r.status === 200 && JSON.parse(r.text).ok, 'запрос оплаты через Kaspi принят');
     ok(Number(JSON.parse(r.text).id) > 0, 'ответ на оплату содержит номер заявки');
     const op = (await pub.get('/oplata')).text;
     ok(op.includes('<svg') && op.includes('https://qr.kaspi.kz/') && op.includes('data-pay-qr'), 'на странице оплаты есть Kaspi QR и ссылка «Открыть в Kaspi»');
-    r = await pub.post('/api/lead', { form: { type: 'invoice', company: 'ТОО «Тест»', bin: '123', name: 'Бухгалтер', phone: '+7 701 222 3345', consent: '1', ts }, headers: PH });
+    r = await pub.post('/api/lead', { form: { type: 'invoice', company: 'ТОО «Тест»', bin: '123', name: 'Бухгалтер', phone: '+7 701 222 3345', consent: '1', ts, js }, headers: PH });
     ok(r.status === 400, 'счёт с неверным БИН отклоняется');
-    r = await pub.post('/en/api/lead', { form: { type: 'invoice', company: 'Test LLP', bin: '123456789012', name: 'Accountant', phone: '+7 701 222 3346', consent: '1', ts }, headers: PH });
+    r = await pub.post('/en/api/lead', { form: { type: 'invoice', company: 'Test LLP', bin: '123456789012', name: 'Accountant', phone: '+7 701 222 3346', consent: '1', ts, js }, headers: PH });
     ok(r.status === 200, 'запрос счёта с английской версии принят');
     const en = await pub.get('/en');
     ok(en.text.includes('lang="en"') && en.text.includes('Professional accounting services') && en.text.includes('og:locale" content="en_US'), 'английская главная');

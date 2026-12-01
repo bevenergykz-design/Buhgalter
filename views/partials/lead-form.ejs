@@ -3,6 +3,7 @@
   <input type="hidden" name="page" value="<%= curPath %>">
   <input type="hidden" name="service" value="<%= locals.service || '' %>">
   <input type="hidden" name="ts" value="">
+  <input type="hidden" name="js" value="">
   <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
   <div class="form-grid">
     <label class="field">
@@ -20,9 +21,9 @@
     </label>
     <% } %>
     <% if (locals.withEmail) { %>
-    <label class="field">
-      <span class="field__label"><%= s.f_email %></span>
-      <input class="input" type="email" name="email" maxlength="160" autocomplete="email">
+    <label class="field field--email">
+      <span class="field__label"><%= locals.emailOptional ? s.f_email_opt : s.f_email %></span>
+      <input class="input" type="email" name="email" maxlength="160" autocomplete="email"<% if (locals.emailOptional) { %> placeholder="<%= s.f_email_hint %>"<% } %>>
     </label>
     <% } %>
     <% if (locals.withMessage) { %>

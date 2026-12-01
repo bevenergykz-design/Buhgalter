@@ -1,0 +1,7 @@
+<section class="section geo" aria-labelledby="geo-title">
+  <div class="container">
+    <h2 class="section__title" id="geo-title"><%= s.geo.title %></h2>
+    <p class="section__lead geo__text"><%= s.geo.text %></p>
+    <ul class="geo__list"><% s.geo.cities.forEach(function(c){ %><li><%= c %></li><% }) %><li class="geo__more"><%= s.geo.more %></li></ul>
+  </div>
+</section>

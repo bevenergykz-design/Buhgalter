@@ -4,7 +4,7 @@
     name: sv('company_name'), alternateName: sv('brand'), url: baseUrl + L('/'), logo: baseUrl + '/img/logo-1c-full.png', image: baseUrl + '/img/og.jpg',
     taxID: st.bin, foundingDate: st.reg_date, telephone: (st.phones || [])[0], email: st.email || undefined,
     address: (st.offices || []).map(function(o){ return { '@type': 'PostalAddress', addressLocality: o['city_' + lang] || o.city_ru, streetAddress: o['address_' + lang] || o.address_ru, addressCountry: 'KZ' }; }),
-    areaServed: { '@type': 'Country', name: 'Kazakhstan' },
+    areaServed: [{ '@type': 'Country', name: 'Kazakhstan' }].concat(s.geo.cities.map(function(c){ return { '@type': 'City', name: c }; })),
     openingHours: 'Mo-Fr 09:00-17:00',
     founder: { '@type': 'Person', name: sv('director') },
   };
