@@ -46,7 +46,7 @@
     var form = $('form', modal), wrap = $('.lead-form-wrap', modal), ok = $('.form-success', modal);
     var cfg = (S.forms || {})[type] || S.forms.request;
     $('#lead-title').textContent = cfg[0];
-    $('#lead-text').textContent = service ? cfg[1] + ' — ' + service : cfg[1];
+    $('#lead-text').textContent = cfg[1]; // услуга не дописывается в текст окна, а уходит в заявке скрытым полем
     form.elements.type.value = type;
     form.elements.service.value = service || '';
     form.elements.page.value = location.pathname;

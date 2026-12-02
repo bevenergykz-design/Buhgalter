@@ -331,10 +331,14 @@ const CERTS = [
     'Confirms the high quality of clients\' accounting and reporting based on the 1C Kazakhstan centralised audit for 2024. Issued on 3 July 2025.'],
   ['prof-buh-2015', 'Сертификат профессионального бухгалтера — Н. В. Кузьменко', 'Кәсіби бухгалтер сертификаты — Н. В. Кузьменко', 'Professional Accountant Certificate — N. V. Kuzmenko',
     'Учебный центр «ПРОФИТренинг», 7 декабря 2015 г., № 000350.', '«ПРОФИТренинг» оқу орталығы, 2015 жылғы 7 желтоқсан, № 000350.', 'PROFITraining centre, 7 December 2015, No. 000350.'],
-  ['den-buhgaltera-2022-1', 'Повышение квалификации: «День бухгалтера 2022»', 'Біліктілікті арттыру: «Бухгалтер күні 2022»', 'Professional development: Accountant\'s Day 2022',
-    'Онлайн-конференция «Учёт», 28 сентября 2022 г., 3 академических часа.', '«Учёт» онлайн-конференциясы, 2022 жылғы 28 қыркүйек, 3 академиялық сағат.', 'Uchet online conference, 28 September 2022, 3 academic hours.'],
-  ['den-buhgaltera-2022-2', 'Повышение квалификации: аутсорсинг и автоматизация учёта', 'Біліктілікті арттыру: аутсорсинг және есепті автоматтандыру', 'Professional development: outsourcing and accounting automation',
-    'Онлайн-конференция «Учёт», 29 сентября 2022 г., 3 академических часа.', '«Учёт» онлайн-конференциясы, 2022 жылғы 29 қыркүйек, 3 академиялық сағат.', 'Uchet online conference, 29 September 2022, 3 academic hours.'],
+  ['fedorenko-nalog-konsultant-2024', 'Свидетельство «Налоговый консультант» — Е. Ю. Федоренко', '«Салық кеңесшісі» куәлігі — Е. Ю. Федоренко', 'Tax Consultant Certificate — E. Yu. Fedorenko',
+    'Центральный дом бухгалтера, 64 академических часа, 3 сентября 2024 г., № 00032.', 'Орталық бухгалтер үйі, 64 академиялық сағат, 2024 жылғы 3 қыркүйек, № 00032.', 'Central House of Accountants, 64 academic hours, 3 September 2024, No. 00032.'],
+  ['fedorenko-prof-buh-2024', 'Сертификат профессионального бухгалтера — Е. Ю. Федоренко', 'Кәсіби бухгалтер сертификаты — Е. Ю. Федоренко', 'Professional Accountant Certificate — E. Yu. Fedorenko',
+    'ТОО «ЦДБ Education», 16 июля 2024 г., № 001116.', '«ЦДБ Education» ЖШС, 2024 жылғы 16 шілде, № 001116.', 'TsDB Education LLP, 16 July 2024, No. 001116.'],
+  ['gavrilyuk-nalog-konsultant-2026', 'Сертификат «Налоговый консультант Казахстана» — Т. Б. Гаврилюк', '«Қазақстанның салық кеңесшісі» сертификаты — Т. Б. Гаврилюк', 'Tax Consultant of Kazakhstan Certificate — T. B. Gavrilyuk',
+    'Бизнес-школа «Параграф», 13 апреля 2026 г., № BSNK-000567.', '«Параграф» бизнес-мектебі, 2026 жылғы 13 сәуір, № BSNK-000567.', 'Paragraph Business School, 13 April 2026, No. BSNK-000567.'],
+  ['gavrilyuk-prof-buh-2020', 'Сертификат профессионального бухгалтера — Т. Б. Гаврилюк', 'Кәсіби бухгалтер сертификаты — Т. Б. Гаврилюк', 'Professional Accountant Certificate — T. B. Gavrilyuk',
+    'Бизнес-школа «Параграф», 30 октября 2020 г., № BSB-01181.', '«Параграф» бизнес-мектебі, 2020 жылғы 30 қазан, № BSB-01181.', 'Paragraph Business School, 30 October 2020, No. BSB-01181.'],
 ];
 
 const DEFAULT_SETTINGS = {
@@ -477,4 +481,4 @@ function seed({ run, get, now, setSetting, settings }) {
   for (const [slug, p] of Object.entries(EN.posts || {})) run("UPDATE posts SET title_en = ?, excerpt_en = ?, body_en = ? WHERE slug = ? AND title_en = ''", p.title, p.excerpt, p.body, slug);
 }
 
-module.exports = { seed, DEFAULT_SETTINGS };
+module.exports = { seed, DEFAULT_SETTINGS, CERTS };

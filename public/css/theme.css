@@ -451,3 +451,6 @@ a:hover { color: var(--red-2); }
 
 #lead-modal .field--email { grid-column: 1 / -1; }
 .review__letter { display: flex; width: fit-content; }
+
+/* горизонтальные сертификаты (свидетельства) не вылезают за карточку */
+.cert__img img { max-width: 100%; object-fit: contain; }

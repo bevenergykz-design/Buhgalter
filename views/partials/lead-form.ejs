@@ -22,8 +22,8 @@
     <% } %>
     <% if (locals.withEmail) { %>
     <label class="field field--email">
-      <span class="field__label"><%= locals.emailOptional ? s.f_email_opt : s.f_email %></span>
-      <input class="input" type="email" name="email" maxlength="160" autocomplete="email"<% if (locals.emailOptional) { %> placeholder="<%= s.f_email_hint %>"<% } %>>
+      <span class="field__label"><%= s.f_email %></span>
+      <input class="input" type="email" name="email" maxlength="160" autocomplete="email">
     </label>
     <% } %>
     <% if (locals.withMessage) { %>

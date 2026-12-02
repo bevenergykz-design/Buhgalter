@@ -90,7 +90,7 @@ const csrfOf = (html) => (html.match(/name="_csrf" value="([a-f0-9]+)"/) || [])[
       const bots = require('../src/db').all("SELECT name, status FROM leads WHERE name IN ('Robertnut', 'JamesInete')");
       ok(bots.length === 2 && bots.every((x) => x.status === 'spam'), 'заявки ботов (без метки скрипта или со ссылкой) сохраняются как спам');
     }
-    ok(home.text.includes('field--email') && home.text.includes('необязательно'), 'в заявке на обслуживание есть необязательное поле e-mail');
+    ok(home.text.includes('field--email') && !home.text.includes('из-за границы'), 'в заявке на обслуживание есть поле e-mail без подсказки');
     ok((await pub.get('/uslugi')).text.includes('Работаем по всему Казахстану') && (await pub.get('/kontakty')).text.includes('Усть-Каменогорск'), 'блок «Работаем по всему Казахстану» с городами');
     r = await pub.post('/api/lead', { form: { type: 'request', name: 'Без JS', phone: '+7 701 111 2235', consent: '1' } });
     ok(r.status === 302 && r.location === '/spasibo', 'отправка формы без JavaScript → страница «спасибо»');
@@ -119,6 +119,7 @@ const csrfOf = (html) => (html.match(/name="_csrf" value="([a-f0-9]+)"/) || [])[
     const vp = await pub.get('/video');
     ok(vp.status === 200 && (vp.text.match(/<video /g) || []).length >= 10 && (await pub.get('/kk/video')).status === 200, 'страница «Видео» со всеми роликами (RU и KZ)');
     ok(home.text.includes('/media/video/') && home.text.includes('/img/certs/audit-1c-2024'), 'на главной видео-советы и сертификаты');
+    ok(home.text.includes('fedorenko-nalog-konsultant-2024') && home.text.includes('gavrilyuk-prof-buh-2020') && !home.text.includes('den-buhgaltera-2022'), 'сертификаты Федоренко и Гаврилюк на главной, повышения квалификации нет');
     const ab = (await pub.get('/o-kompanii')).text, ct = (await pub.get('/kontakty')).text;
     ok(!ab.includes('id="certs"') && !ab.includes('gallery__item') && !ct.includes('kak-nas-nayti.mp4') && ab.includes('/img/heads/o-kompanii.webp') && ab.includes('Наша история, стратегическое видение'), '«О компании» и «Контакты»: без фото, сертификатов и видео, с тематической картинкой');
     const nw = (await pub.get('/novosti')).text, nv = (await pub.get('/novosti?cat=video')).text;

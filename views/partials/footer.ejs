@@ -68,7 +68,7 @@
     <div class="lead-form-wrap">
       <h2 class="modal__title" id="lead-title"><%= s.form_request_title %></h2>
       <p class="modal__text" id="lead-text"><%= s.form_request_text %></p>
-      <%- include('lead-form', { formId: 'modal', type: 'request', withMessage: true, withCompany: true, withEmail: true, emailOptional: true }) %>
+      <%- include('lead-form', { formId: 'modal', type: 'request', withMessage: true, withCompany: true, withEmail: true }) %>
     </div>
     <div class="form-success" hidden>
       <div class="form-success__icon"><%- icon('check') %></div>

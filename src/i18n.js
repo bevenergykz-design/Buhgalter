@@ -267,9 +267,6 @@ const GEO = {
     cities: ['Astana', 'Almaty', 'Shymkent', 'Karaganda', 'Aktobe', 'Taraz', 'Pavlodar', 'Oskemen (Ust-Kamenogorsk)', 'Semey', 'Atyrau', 'Kostanay', 'Kyzylorda', 'Oral (Uralsk)', 'Petropavl', 'Aktau', 'Turkistan', 'Kokshetau', 'Taldykorgan', 'Temirtau', 'Ekibastuz', 'Zhezkazgan', 'Konaev', 'Rudny', 'Balkhash', 'Zhanaozen', 'Satbayev', 'Kulsary', 'Stepnogorsk', 'Ridder', 'Aksu'], more: 'and other towns and villages of Kazakhstan' },
 };
 for (const l of ['ru', 'kk', 'en']) S[l].geo = GEO[l];
-Object.assign(S.ru, { f_email_opt: 'E-mail (необязательно)', f_email_hint: 'если удобнее переписка, например из-за границы' });
-Object.assign(S.kk, { f_email_opt: 'E-mail (міндетті емес)', f_email_hint: 'хат алмасу ыңғайлы болса, мысалы шетелден' });
-Object.assign(S.en, { f_email_opt: 'Email (optional)', f_email_hint: 'if you prefer email, e.g. when abroad' });
 
 // недостающие строки (например, кабинет на английском) берутся из русской версии
 const MERGED = {};

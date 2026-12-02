@@ -131,7 +131,19 @@ const METRIKA_20261201 = [
   ['pages', 'body_en', 'id = 1', 'Google web analytics services to measure traffic.', 'Yandex Metrica and Google web analytics services to measure traffic using anonymised visit data (pages, time on site, traffic source, city, device type). Visitor sessions are not recorded (Webvisor is off) and form data is not passed to analytics services.'],
 ];
 
-const MIGRATIONS = [['migr_20261126', m20261126], ['migr_20261127_proof', m20261127], ['migr_20261127_pay', () => applyList(PAY_20261127)], ['migr_20261201_metrika', () => applyList(METRIKA_20261201)]];
+// 02.12: убрать два сертификата о повышении квалификации, добавить сертификаты Федоренко Е. Ю. и Гаврилюк Т. Б.
+function m20261202certs() {
+  run("UPDATE certificates SET published = 0 WHERE image LIKE '/img/certs/den-buhgaltera-2022-%'");
+  const { CERTS } = require('./seed');
+  const max = (get('SELECT MAX(sort) AS m FROM certificates') || {}).m || 0;
+  CERTS.filter(([f]) => /^(fedorenko|gavrilyuk)-/.test(f)).forEach(([f, ru, kk, en, dru, dkk, den], i) => {
+    const image = `/img/certs/${f}.jpg`;
+    if (get('SELECT 1 FROM certificates WHERE image = ?', image)) return;
+    run('INSERT INTO certificates(title_ru, title_kk, title_en, desc_ru, desc_kk, desc_en, image, sort) VALUES(?,?,?,?,?,?,?,?)', ru, kk, en, dru, dkk, den, image, max + 1 + i);
+  });
+}
+
+const MIGRATIONS = [['migr_20261126', m20261126], ['migr_20261127_proof', m20261127], ['migr_20261127_pay', () => applyList(PAY_20261127)], ['migr_20261201_metrika', () => applyList(METRIKA_20261201)], ['migr_20261202_certs', m20261202certs]];
 
 function migrate() {
   for (const [flag, fn] of MIGRATIONS) {
