@@ -482,8 +482,6 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 .footer__bottom a:hover { color: #fff; }
 .footer__staff { display: inline-flex; align-items: center; gap: 6px; opacity: .75; }
 .footer__staff .ic { width: 14px; height: 14px; }
-.footer__credit { font-size: 12px; opacity: .6; padding-bottom: 14px; color: inherit; }
-.footer__bottom .footer__credit a { color: inherit; }
 
 .wa-float { position: fixed; right: 22px; bottom: 22px; z-index: 60; width: 58px; height: 58px; border-radius: 50%; background: var(--wa); color: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 8px 22px rgba(37, 211, 102, .4); transition: transform var(--ease); }
 .wa-float:hover { transform: scale(1.06); color: #fff; }
