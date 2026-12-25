@@ -454,3 +454,14 @@ a:hover { color: var(--red-2); }
 
 /* горизонтальные сертификаты (свидетельства) не вылезают за карточку */
 .cert__img img { max-width: 100%; object-fit: contain; }
+
+/* «Я не робот» */
+.human { margin: 4px 0 14px; }
+.human__btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid rgba(58, 42, 36, .3); border-radius: 6px; background: #fff; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
+.human__btn:hover { border-color: var(--red); }
+.human__box { flex: none; position: relative; width: 22px; height: 22px; border: 2px solid rgba(58, 42, 36, .4); border-radius: 5px; }
+.human__btn[aria-checked=true] .human__box { background: var(--red); border-color: var(--red); }
+.human__btn[aria-checked=true] .human__box::after { content: ''; position: absolute; left: 6px; top: 1px; width: 6px; height: 12px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.human__btn.is-loading .human__box { opacity: .4; }
+.human.is-invalid .human__btn { border-color: var(--red); box-shadow: 0 0 0 1px var(--red); }
+.human__note { margin: 6px 0 0; font-size: 13px; }

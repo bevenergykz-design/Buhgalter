@@ -4,6 +4,7 @@ const { all, get, run, now, settings } = require('../db');
 const { LANGS, strings } = require('../i18n');
 const { str, int, isEmail, stripTags, waHref } = require('../util');
 const { rateLimit } = require('../auth');
+const human = require('../human');
 const { calcPrice } = require('../calc');
 const { leadNotify } = require('../notify');
 
@@ -99,6 +100,11 @@ router.get('/oplata', async (req, res, next) => {
 
 // ---------- Приём заявок ----------
 const TYPES = ['consult', 'request', 'callback', 'calc', 'contact', 'pay', 'invoice'];
+router.post('/api/human', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!rateLimit(`human:${req.ip}`, 40, 15 * 60 * 1000)) return res.status(429).json({ ok: false, error: strings(req.lang).f_err_rate });
+  res.json({ ok: true, token: human.issue() });
+});
 router.post('/api/lead', (req, res) => {
   const s = strings(req.lang);
   const wantsJson = (req.headers.accept || '').includes('application/json');
@@ -109,11 +115,11 @@ router.post('/api/lead', (req, res) => {
   if (b.website) return wantsJson ? res.json({ ok: true }) : res.redirect(res.locals.L('/'));
   const ts = int(b.ts, 0);
   if (ts && Date.now() - ts < 2500) return wantsJson ? res.json({ ok: true }) : res.redirect(res.locals.L('/'));
-  // Боты шлют заявки напрямую, минуя страницу: у них нет метки, которую ставит скрипт сайта, а в тексте часто ссылки.
-  // Такие заявки сохраняем со статусом «Спам» и без уведомлений (если это вдруг человек — заявка видна в панели).
-  const jsOk = ts > 0 && String(b.js || '') === String(ts).split('').reverse().join('') + 'du';
+  // Без кнопки «Я не робот» заявка не принимается и не сохраняется: человек увидит подсказку и нажмёт, бот отсеется.
+  if (!human.valid(b.human)) return fail(400, s.f_err_human);
+  // Рекламу со ссылками сохраняем со статусом «Спам» и без уведомлений (если это вдруг клиент — заявка видна в панели).
   const linky = /(https?:\/\/|www\.|\.(ru|com|net|org|info|xyz|top|site|online|biz)\/)/i.test(`${b.name || ''} ${b.message || ''} ${b.company || ''}`);
-  const isSpam = !jsOk || linky;
+  const isSpam = linky;
   if (!rateLimit(`lead:${req.ip}`, 6, 15 * 60 * 1000)) return fail(429, s.f_err_rate);
 
   const type = TYPES.includes(b.type) ? b.type : 'request';
@@ -144,6 +150,7 @@ router.post('/api/lead', (req, res) => {
     details = `${p.entity === 'ip' ? 'ИП' : 'ТОО'}, ${p.regime === 'our' ? 'ОУР' : 'упрощёнка'}; сотрудников: ${p.employees}; документов: ${docs}; опции: ${opts}. Расчёт: от ${price.toLocaleString('ru-RU')} ₸/мес.`;
   }
 
+  human.consume(b.human);
   const page = str(b.page, 300);
   const t = now();
   const r = run(`INSERT INTO leads(created_at, type, name, phone, email, company, message, details, page, lang, ip, updated_at, status)

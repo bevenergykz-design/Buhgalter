@@ -64,7 +64,9 @@
   function formatPhone(v) {
     // «+7…» — код страны уже введён; 11 цифр с 8/7 в начале — номер с кодом; иначе считаем, что ввели номер без кода
     var plus = v.trim().charAt(0) === '+';
+    if (v.lastIndexOf('+') > 0) v = v.slice(v.lastIndexOf('+')); // к подставленному «+7» вставили номер вместе с «+7»
     var d = v.replace(/\D/g, '');
+    if (plus && d.length === 12 && /^7(8|770|774)/.test(d)) d = '7' + d.slice(2); // после «+7» набрали номер с 8 или 7: 8701…, 7701…
     if (!d) return plus ? '+' : '';
     if (plus) { if (d[0] !== '7') d = '7' + d; }
     else if (d.length >= 11 && (d[0] === '8' || d[0] === '7')) d = '7' + d.slice(1);
@@ -108,12 +110,33 @@
     if (em && em.value && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em.value)) { em.classList.add('is-invalid'); ok = false; }
     return ok;
   }
+  // ---------- «Я не робот» ----------
+  function humanReset(form) {
+    var box = $('[data-human]', form); if (!box) return;
+    $('input', box).value = ''; $('[data-human-btn]', box).setAttribute('aria-checked', 'false');
+  }
+  $$('[data-human-btn]').forEach(function (b) {
+    b.addEventListener('click', function (e) {
+      var box = b.closest('[data-human]'), form = b.closest('form'), input = $('input', box), er = $('.form-error', form);
+      if (!e.isTrusted || input.value || b.classList.contains('is-loading')) return;
+      box.classList.remove('is-invalid');
+      var done = function (t) { input.value = t; b.setAttribute('aria-checked', 'true'); if (er) er.hidden = true; };
+      if (S.static) return done('1');
+      b.classList.add('is-loading');
+      fetch(form.getAttribute('action').replace(/lead$/, 'human'), { method: 'POST', headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (j.ok) return done(j.token); if (er) { er.textContent = j.error; er.hidden = false; } })
+        .catch(function () { if (er) { er.textContent = S.errHuman; er.hidden = false; } })
+        .then(function () { b.classList.remove('is-loading'); });
+    });
+  });
   function submitLead(form, scope) {
     var err = $('.form-error', scope);
     resetErrors(form);
     if (!validate(form)) { if (err) { err.textContent = S.err; err.hidden = false; } return; }
+    var hum = $('[data-human]', form);
+    if (hum && !form.elements.human.value) { hum.classList.add('is-invalid'); if (err) { err.textContent = S.errHuman; err.hidden = false; } return; }
     if (form.elements.ts) form.elements.ts.value = String(loadedAt);
-    if (form.elements.js) form.elements.js.value = String(loadedAt).split('').reverse().join('') + 'du';
     var btn = $('button[type=submit]', scope), label = btn.textContent;
     btn.disabled = true; btn.textContent = S.sending;
     var body = new URLSearchParams(new FormData(form));
@@ -139,10 +162,10 @@
         }
         if (wrap) wrap.hidden = true; if (ok) { ok.hidden = false; if (ok.scrollIntoView) ok.scrollIntoView({ block: 'nearest' }); }
         if (window.ym && window.YM_ID) { window.ym(window.YM_ID, 'reachGoal', 'lead'); window.ym(window.YM_ID, 'reachGoal', 'lead_' + form.elements.type.value); }
-        form.reset(); if (window.dataLayer) window.dataLayer.push({ event: 'lead_submit', lead_type: form.elements.type.value });
+        form.reset(); humanReset(form); if (window.dataLayer) window.dataLayer.push({ event: 'lead_submit', lead_type: form.elements.type.value });
         if (form.matches('[data-calc]')) recalc();
       })
-      .catch(function (e) { if (err) { err.textContent = e.message || S.err; err.hidden = false; } })
+      .catch(function (e) { if (e.message === S.errHuman) humanReset(form); if (err) { err.textContent = e.message || S.err; err.hidden = false; } })
       .then(function () { btn.disabled = false; btn.textContent = label; });
   }
   $$('form[data-lead-form]').forEach(function (form) {

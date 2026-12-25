@@ -14,7 +14,6 @@
           <input type="hidden" name="type" value="pay">
           <input type="hidden" name="page" value="<%= curPath %>">
           <input type="hidden" name="ts" value="">
-          <input type="hidden" name="js" value="">
           <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
           <div class="form-grid">
             <label class="field"><span class="field__label"><%= s.f_name %> *</span><input class="input" type="text" name="name" required maxlength="120" autocomplete="name"></label>
@@ -22,6 +21,7 @@
             <label class="field"><span class="field__label"><%= s.f_contract %></span><input class="input" type="text" name="contract" maxlength="200"></label>
           </div>
           <label class="check"><input type="checkbox" name="consent" value="1" required><span class="check__box"></span><span class="check__text"><%- s.f_consent_html.replace('{privacy}', L('/politika-konfidencialnosti')) %></span></label>
+          <%- include('../partials/human') %>
           <p class="form-error" role="alert" hidden></p>
           <button class="btn btn--accent btn--block btn--lg" type="submit"><%= s.btn_pay_kaspi %></button>
         </form>
@@ -50,7 +50,6 @@
           <input type="hidden" name="type" value="invoice">
           <input type="hidden" name="page" value="<%= curPath %>">
           <input type="hidden" name="ts" value="">
-          <input type="hidden" name="js" value="">
           <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
           <div class="form-grid">
             <label class="field"><span class="field__label"><%= s.f_company_name %> *</span><input class="input" type="text" name="company" required maxlength="200" autocomplete="organization"></label>
@@ -61,6 +60,7 @@
             <label class="field"><span class="field__label"><%= s.f_contract %></span><input class="input" type="text" name="contract" maxlength="200"></label>
           </div>
           <label class="check"><input type="checkbox" name="consent" value="1" required><span class="check__box"></span><span class="check__text"><%- s.f_consent_html.replace('{privacy}', L('/politika-konfidencialnosti')) %></span></label>
+          <%- include('../partials/human') %>
           <p class="form-error" role="alert" hidden></p>
           <button class="btn btn--primary btn--block btn--lg" type="submit"><%= s.btn_invoice %></button>
         </form>

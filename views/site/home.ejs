@@ -156,6 +156,7 @@
           <input class="input input--dark" type="text" name="name" placeholder="<%= s.f_name %>" maxlength="120" required autocomplete="name">
           <input class="input input--dark" type="tel" name="phone" placeholder="<%= s.f_phone %>" maxlength="40" required autocomplete="tel" data-phone>
           <label class="check check--light"><input type="checkbox" name="consent" value="1" required><span class="check__box"></span><span class="check__text"><%- s.f_consent_html.replace('{privacy}', L('/politika-konfidencialnosti')) %></span></label>
+          <%- include('../partials/human') %>
           <p class="form-error" role="alert" hidden></p>
           <button class="btn btn--accent btn--block btn--lg" type="submit"><%= s.calc_send %></button>
           <% if (st.whatsapp) { %><a class="calc__wa" href="<%= waHref(st.whatsapp) %>" target="_blank" rel="noopener" data-calc-wa><%- icon('whatsapp') %><%= s.write_whatsapp %></a><% } %>
